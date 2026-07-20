@@ -184,8 +184,8 @@ access_token_only or identity_token_only — likewise enforced below.
  configuration.cognito_user_pool = (Optional, exactly one of
  cognito_user_pool/openid_connect required)
  user_pool_arn = (Required) ARN of the Cognito user pool holding the
- identities to authorize. Wire from tf-mod-aws-cognito.
- client_ids = (Optional) App client IDs (from tf-mod-aws-cognito) whose
+ identities to authorize. Wire from terraform-aws-cognito.
+ client_ids = (Optional) App client IDs (from terraform-aws-cognito) whose
  tokens this identity source accepts. Null accepts all
  clients on the pool.
  group_configuration = (Optional) Maps Cognito user-pool groups to a Cedar
@@ -275,7 +275,7 @@ EOT
 #
 # No timeouts variable: none of the five resources in this family declare a
 # customizable timeouts block in the schema, matching the precedent already
-# set by tf-mod-aws-iam-policy (whose aws_iam_policy resource likewise has none).
+# set by terraform-aws-iam-policy (whose aws_iam_policy resource likewise has none).
 ###############################################################################
 
 variable "tags" {

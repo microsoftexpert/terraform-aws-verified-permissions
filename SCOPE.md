@@ -1,4 +1,4 @@
-# tf-mod-aws-verified-permissions — SCOPE
+# terraform-aws-verified-permissions — SCOPE
 
 Composite module for **AWS Verified Permissions** — a managed Cedar-policy authorization
 service. It provisions the **policy store** (the keystone container for an application's
@@ -27,18 +27,18 @@ Permissions map authenticated tokens to Cedar principals.
 ## Out-of-scope resources (consumed by reference)
 
 - `aws_cognito_user_pool` / `aws_cognito_user_pool_client` — referenced by ARN/ID from
-  `tf-mod-aws-cognito`; this module never creates a user pool
+  `terraform-aws-cognito`; this module never creates a user pool
 - External OIDC identity providers — referenced by issuer URL only; the IdP itself
   (e.g. an Azure AD / Okta tenant) is out of scope
 - Application/service IAM roles that call `verifiedpermissions:IsAuthorized*` at runtime —
-  referenced by ARN only, created by `tf-mod-aws-iam-role`
+  referenced by ARN only, created by `terraform-aws-iam-role`
 
 ## Consumes
 
 | Input | Type | Source module |
 |---|---|---|
-| `identity_sources[*].configuration.cognito_user_pool.user_pool_arn` | `string` (Cognito user pool ARN) | `tf-mod-aws-cognito` |
-| `identity_sources[*].configuration.cognito_user_pool.client_ids` | `list(string)` (Cognito app client IDs) | `tf-mod-aws-cognito` |
+| `identity_sources[*].configuration.cognito_user_pool.user_pool_arn` | `string` (Cognito user pool ARN) | `terraform-aws-cognito` |
+| `identity_sources[*].configuration.cognito_user_pool.client_ids` | `list(string)` (Cognito app client IDs) | `terraform-aws-cognito` |
 | `identity_sources[*].configuration.openid_connect.issuer` | `string` (external OIDC issuer URL) | External IdP (not a Casey's module) |
 
 > No `vpc_id` / `kms_key_arn` / `certificate_arn` inputs — Verified Permissions has no VPC
@@ -79,14 +79,14 @@ invoked by application code, never by Terraform): `verifiedpermissions:IsAuthori
   policy templates per store, identity sources per store. High-volume authorization
   workloads should confirm current limits before large `for_each` maps.
 - **Cognito prerequisite:** a `cognito_user_pool` identity source requires the user pool
-  and (for OAuth-token flows) an app client to already exist — wire from `tf-mod-aws-cognito`.
+  and (for OAuth-token flows) an app client to already exist — wire from `terraform-aws-cognito`.
 
 ## Emits
 
 | Output | Description | Consumed by |
 |---|---|---|
 | `id` | Policy store ID (e.g. `DxQg2j8xvXJQ1tQCYNWj9T`) | `identity_sources`/`policies`/`policy_templates`/`schema` sub-resources within this module; application IAM policies scoping `verifiedpermissions:IsAuthorized` to this store's ARN |
-| `arn` | Policy store ARN — cross-resource reference type | `tf-mod-aws-iam-policy` (scoping `IsAuthorized*` grants), CloudTrail/audit tooling |
+| `arn` | Policy store ARN — cross-resource reference type | `terraform-aws-iam-policy` (scoping `IsAuthorized*` grants), CloudTrail/audit tooling |
 | `policy_store_id` | Alias of `id`, named for direct use in sibling `policy_store_id` arguments | Callers wiring a second, hand-authored `aws_verifiedpermissions_*` resource outside this module |
 | `tags_all` | All tags on the policy store, incl. provider `default_tags` | Governance/audit |
 | `schema_id` | ID of the attached schema, or `null` if `schema_definition` is unset | Diagnostic / drift-detection tooling |
@@ -125,7 +125,7 @@ invoked by application code, never by Terraform): `verifiedpermissions:IsAuthori
   this is documented explicitly so callers do not expect tags to propagate to policies.
 - **No `timeouts` block on any of the five resources.** None of the five resource schemas
   declare a customizable `timeouts` block in v6.54.0 (confirmed via schema JSON) — following
-  the same precedent already established by `tf-mod-aws-iam-policy` (whose `aws_iam_policy`
+  the same precedent already established by `terraform-aws-iam-policy` (whose `aws_iam_policy`
   resource likewise has no timeouts block), this module omits the `timeouts` variable
   entirely rather than adding a no-op passthrough.
 - **`definition` on `aws_verifiedpermissions_policy` is exactly-one-of.** `static` and

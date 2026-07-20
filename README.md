@@ -47,11 +47,11 @@ Whether it's a star, a professional connection, or a coffee, every gesture helps
 
 ```mermaid
 flowchart LR
- IAMROLE["tf-mod-aws-iam-role"] --> VP["tf-mod-aws-verified-permissions"]
- COGNITO["tf-mod-aws-cognito"] --> VP
+ IAMROLE["terraform-aws-iam-role"] --> VP["terraform-aws-verified-permissions"]
+ COGNITO["terraform-aws-cognito"] --> VP
  OIDC["External OIDC IdP (not an module)"] --> VP
- VP --> IAMPOLICY["tf-mod-aws-iam-policy (scopes IsAuthorized* grants)"]
- VP --> APIGW["tf-mod-aws-api-gateway-v2 (Lambda authorizer calls IsAuthorized)"]
+ VP --> IAMPOLICY["terraform-aws-iam-policy (scopes IsAuthorized* grants)"]
+ VP --> APIGW["terraform-aws-api-gateway-v2 (Lambda authorizer calls IsAuthorized)"]
  VP --> APPCODE["Application code (runtime IsAuthorized / BatchIsAuthorized)"]
 
  style VP fill:#FF9900,color:#fff
@@ -127,14 +127,14 @@ runtime-only, invoked by application code): `verifiedpermissions:IsAuthorized`,
  limits in Service Quotas before authoring very large `for_each` maps.
 - **Cognito prerequisite:** a `cognito_user_pool` identity source needs the user pool (and,
  for client-scoped token acceptance, an app client) to already exist — wire the ARN/ID from
- `tf-mod-aws-cognito`.
+ `terraform-aws-cognito`.
 
 ---
 
 ## 📁 Module Structure
 
 ```
-tf-mod-aws-verified-permissions/
+terraform-aws-verified-permissions/
 ├── providers.tf # terraform + required_providers block; no provider {} block
 ├── variables.tf # description, validation_mode, deletion_protection, schema_definition,
 │ # policy_templates, policies, identity_sources, tags
@@ -151,7 +151,7 @@ tf-mod-aws-verified-permissions/
 
 ```hcl
 module "authz" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description = "Authorization model for the claims-processing API"
 
@@ -203,8 +203,8 @@ module "authz" {
 
 | Input | Type | Source module |
 |---|---|---|
-| `identity_sources[*].configuration.cognito_user_pool.user_pool_arn` | `string` | `tf-mod-aws-cognito` |
-| `identity_sources[*].configuration.cognito_user_pool.client_ids` | `list(string)` | `tf-mod-aws-cognito` |
+| `identity_sources[*].configuration.cognito_user_pool.user_pool_arn` | `string` | `terraform-aws-cognito` |
+| `identity_sources[*].configuration.cognito_user_pool.client_ids` | `list(string)` | `terraform-aws-cognito` |
 | `identity_sources[*].configuration.openid_connect.issuer` | `string` | External OIDC IdP (not an module) |
 
 ### Emits
@@ -212,7 +212,7 @@ module "authz" {
 | Output | Description | Consumed by |
 |---|---|---|
 | `id` | Policy store ID | This module's own sub-resources; runtime `IsAuthorized` callers |
-| `arn` | Policy store ARN (cross-resource reference type) | `tf-mod-aws-iam-policy` scoping `IsAuthorized*` grants |
+| `arn` | Policy store ARN (cross-resource reference type) | `terraform-aws-iam-policy` scoping `IsAuthorized*` grants |
 | `policy_store_id` | Alias of `id` | Hand-authored sibling `aws_verifiedpermissions_*` resources outside this module |
 | `tags_all` | Merged tags incl. provider `default_tags` | Governance/audit |
 | `schema_id` / `schema_namespaces` | Attached schema's ID and declared namespaces, or `null` | Drift-detection / documentation tooling |
@@ -228,7 +228,7 @@ module "authz" {
 
 ```hcl
 module "authz" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description = "Minimal Verified Permissions store"
 
@@ -246,7 +246,7 @@ module "authz" {
 
 ```hcl
 module "authz" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description       = "Static-policy example"
   schema_definition = jsonencode({ MyApp = { entityTypes = { User = {}, Document = {} }, actions = { view = {} } } })
@@ -267,7 +267,7 @@ module "authz" {
 
 ```hcl
 module "authz" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description       = "Template-linked example"
   schema_definition = jsonencode({ MyApp = { entityTypes = { User = {}, Document = {} }, actions = { edit = {} } } })
@@ -302,7 +302,7 @@ module "authz" {
 
 ```hcl
 module "authz" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description       = "Cognito-backed store"
   schema_definition = jsonencode({ MyApp = { entityTypes = { User = {} }, actions = {} } })
@@ -329,7 +329,7 @@ module "authz" {
 
 ```hcl
 module "authz" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description       = "External IdP identity source"
   schema_definition = jsonencode({ MyApp = { entityTypes = { User = {} }, actions = {} } })
@@ -359,7 +359,7 @@ module "authz" {
 
 ```hcl
 module "authz" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description       = "External IdP with group claim mapping"
   schema_definition = jsonencode({ MyApp = { entityTypes = { User = {}, UserGroup = {} }, actions = {} } })
@@ -398,7 +398,7 @@ module "authz" {
 # }
 
 module "authz" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description       = "Tagged store"
   schema_definition = jsonencode({ MyApp = { entityTypes = {}, actions = {} } })
@@ -417,7 +417,7 @@ module "authz" {
 
 ```hcl
 module "authz" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description = "Unvalidated store — requires a documented exception"
 
@@ -434,7 +434,7 @@ module "authz" {
 
 ```hcl
 module "authz_dev" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description       = "Ephemeral dev/test store"
   schema_definition = jsonencode({ MyApp = { entityTypes = {}, actions = {} } })
@@ -454,7 +454,7 @@ locals {
 }
 
 module "authz" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description       = "for_each pattern"
   schema_definition = jsonencode({ MyApp = { entityTypes = { User = {}, Document = {} }, actions = { view = {} } } })
@@ -498,7 +498,7 @@ import {
 
 ```hcl
 module "authz" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description       = "Hybrid identity sources"
   schema_definition = jsonencode({ MyApp = { entityTypes = { User = {} }, actions = {} } })
@@ -530,14 +530,14 @@ module "authz" {
 
 ```hcl
 module "cognito" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-cognito?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-cognito?ref=v1.0.0"
 
   user_pool_name = "claims-app-users"
   #... user pool + client configuration...
 }
 
 module "authz" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-verified-permissions?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-verified-permissions?ref=v1.0.0"
 
   description = "Claims-processing authorization model"
 
@@ -591,7 +591,7 @@ module "authz" {
 }
 
 module "authz_caller_policy" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-iam-policy?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-iam-policy?ref=v1.0.0"
 
   description = "Allows the claims API's execution role to call IsAuthorized"
   policy = jsonencode({
@@ -708,7 +708,7 @@ keys, or credentials.
 ## 🚀 Runbook
 
 ```powershell
-cd tf-mod-aws-verified-permissions
+cd terraform-aws-verified-permissions
 terraform init -backend=false
 terraform validate
 terraform fmt -check
@@ -735,7 +735,7 @@ terraform output
  gate for this module and were run clean before commit.
 - `tflint` (AWS ruleset) and `checkov` run via the shared
  `C:\GitHubCode\Scripts\validate_all_modules.ps1` harness, alongside every other
- `tf-mod-aws-*` module.
+ `terraform-aws-*` module.
 - No `terraform apply` is performed as part of authoring — an accountable human runs
  `apply` in a non-production account with a least-privilege role.
 
